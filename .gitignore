@@ -1,0 +1,35 @@
+# Virtual Environment
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Environment
+.env
+
+# Mac
+.DS_Store
+
+# VS Code
+.vscode/
+
+# Databases
+*.db
+
+# Data files
+*.csv
+*.xlsx
+*.zip
+
+# Model files
+*.pkl
+*.joblib
+*.h5
+
+# Cache
+.cache/
+
+# Keep sample/demo data only
+!data/sample_data.csv

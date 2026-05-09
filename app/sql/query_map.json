@@ -1,0 +1,420 @@
+{
+  "Q1": {
+    "question": "How many total jobs are currently available across all workspaces in the system",
+    "sql": "SELECT COUNT(*) AS total_jobs FROM jobs",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q2": {
+    "question": "Which creators are responsible for creating the highest number of jobs overall",
+    "sql": "SELECT creator_id, COUNT(*) AS total_jobs FROM jobs GROUP BY creator_id ORDER BY total_jobs DESC",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q3": {
+    "question": "Which workspaces contain the highest number of jobs currently configured",
+    "sql": "SELECT workspace_id, COUNT(*) AS total_jobs FROM jobs GROUP BY workspace_id ORDER BY total_jobs DESC",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q4": {
+    "question": "How has job creation or modification activity changed over time",
+    "sql": "SELECT change_time, COUNT(*) AS changes FROM jobs GROUP BY change_time ORDER BY change_time",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q5": {
+    "question": "Which jobs have the largest number of tasks configured inside them",
+    "sql": "SELECT j.name, COUNT(t.task_key) AS task_count FROM jobs j JOIN job_tasks t ON j.job_id=t.job_id AND j.workspace_id=t.workspace_id GROUP BY j.name ORDER BY task_count DESC LIMIT 25",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q6": {
+    "question": "Which jobs currently exist without any tasks assigned to them",
+    "sql": "SELECT j.job_id, j.name FROM jobs j LEFT JOIN job_tasks t ON j.job_id=t.job_id WHERE t.job_id IS NULL",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q7": {
+    "question": "How many tasks are configured per workspace across the platform",
+    "sql": "SELECT workspace_id, COUNT(*) AS total_tasks FROM job_tasks GROUP BY workspace_id ORDER BY total_tasks DESC",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q8": {
+    "question": "How task configuration changes have evolved over time in the system",
+    "sql": "SELECT change_time, COUNT(*) AS changes FROM job_tasks GROUP BY change_time ORDER BY change_time",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q9": {
+    "question": "Which jobs are running most frequently based on run timeline history",
+    "sql": "SELECT job_id, COUNT(*) AS run_count FROM job_run_timeline GROUP BY job_id ORDER BY run_count DESC LIMIT 25",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q10": {
+    "question": "How job run activity is distributed over time across all executions",
+    "sql": "SELECT period_start_time, COUNT(*) AS runs FROM job_run_timeline GROUP BY period_start_time ORDER BY period_start_time",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q11": {
+    "question": "What is the distribution of job runs based on trigger type",
+    "sql": "SELECT trigger_type, COUNT(*) AS runs FROM job_run_timeline GROUP BY trigger_type",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q12": {
+    "question": "How job runs are distributed by result state like success or failure",
+    "sql": "SELECT result_state, COUNT(*) AS runs FROM job_run_timeline GROUP BY result_state",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q13": {
+    "question": "Which termination codes appear most frequently during job executions",
+    "sql": "SELECT termination_code, COUNT(*) AS occurrences FROM job_run_timeline GROUP BY termination_code ORDER BY occurrences DESC",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q14": {
+    "question": "How many runs are happening per workspace based on run history",
+    "sql": "SELECT workspace_id, COUNT(*) AS runs FROM job_run_timeline GROUP BY workspace_id ORDER BY runs DESC",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q15": {
+    "question": "Which compute clusters are most frequently used for running jobs",
+    "sql": "SELECT compute_ids, COUNT(*) AS usage_count FROM job_run_timeline GROUP BY compute_ids ORDER BY usage_count DESC",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q16": {
+    "question": "How task level run activity changes over time across all executions",
+    "sql": "SELECT period_start_time, COUNT(*) AS task_runs FROM job_task_run_timeline GROUP BY period_start_time ORDER BY period_start_time",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q17": {
+    "question": "Which jobs generate the highest number of task executions overall",
+    "sql": "SELECT job_id, COUNT(*) AS task_runs FROM job_task_run_timeline GROUP BY job_id ORDER BY task_runs DESC LIMIT 25",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q18": {
+    "question": "Which compute environments execute the largest number of task runs",
+    "sql": "SELECT compute_ids, COUNT(*) AS task_runs FROM job_task_run_timeline GROUP BY compute_ids ORDER BY task_runs DESC",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q19": {
+    "question": "Compare total job runs versus total task runs for each job",
+    "sql": "SELECT j.job_id, COUNT(DISTINCT r.run_id) AS job_runs, COUNT(t.run_id) AS task_runs FROM jobs j LEFT JOIN job_run_timeline r ON j.job_id=r.job_id LEFT JOIN job_task_run_timeline t ON j.job_id=t.job_id GROUP BY j.job_id ORDER BY task_runs DESC",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q20": {
+    "question": "Which workspaces have the highest task execution volume overall",
+    "sql": "SELECT workspace_id, COUNT(*) AS task_runs FROM job_task_run_timeline GROUP BY workspace_id ORDER BY task_runs DESC",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q21": {
+    "question": "How successful job executions trend over time based on result state",
+    "sql": "SELECT period_start_time, COUNT(*) AS success_runs FROM job_run_timeline WHERE result_state='SUCCESS' GROUP BY period_start_time ORDER BY period_start_time",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q22": {
+    "question": "How failed job executions trend over time for monitoring reliability",
+    "sql": "SELECT period_start_time, COUNT(*) AS failed_runs FROM job_run_timeline WHERE result_state!='SUCCESS' GROUP BY period_start_time ORDER BY period_start_time",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q23": {
+    "question": "Which jobs are most frequently failing based on run result state",
+    "sql": "SELECT job_id, COUNT(*) AS failures FROM job_run_timeline WHERE result_state!='SUCCESS' GROUP BY job_id ORDER BY failures DESC LIMIT 25",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q24": {
+    "question": "Compare number of configured tasks versus executed task runs per job",
+    "sql": "SELECT t.job_id, COUNT(DISTINCT t.task_key) AS configured_tasks, COUNT(r.run_id) AS executed_runs FROM job_tasks t LEFT JOIN job_task_run_timeline r ON t.job_id=r.job_id GROUP BY t.job_id ORDER BY executed_runs DESC",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q25": {
+    "question": "Which jobs show highest execution frequency relative to number of tasks configured",
+    "sql": "SELECT j.job_id, COUNT(r.run_id) AS runs, COUNT(DISTINCT t.task_key) AS tasks FROM jobs j LEFT JOIN job_run_timeline r ON j.job_id=r.job_id LEFT JOIN job_tasks t ON j.job_id=t.job_id GROUP BY j.job_id ORDER BY runs DESC LIMIT 25",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q26": {
+    "question": "Which workspaces generate the highest total usage quantity across all usage logs",
+    "sql": "SELECT workspace_id, SUM(usage_quantity) AS total_usage FROM usage_logs GROUP BY workspace_id ORDER BY total_usage DESC",
+    "charts": ["bar","line","scatter","pie"]
+  },
+
+  "Q27": {
+    "question": "How usage quantity trends over time by usage date",
+    "sql": "SELECT usage_date, SUM(usage_quantity) AS total_usage FROM usage_logs GROUP BY usage_date ORDER BY usage_date",
+    "charts": ["line","bar","scatter"]
+  },
+
+  "Q28": {
+    "question": "Which SKU types consume the highest overall usage",
+    "sql": "SELECT sku_name, SUM(usage_quantity) AS total_usage FROM usage_logs GROUP BY sku_name ORDER BY total_usage DESC",
+    "charts": ["bar","pie","scatter"]
+  },
+
+  "Q29": {
+    "question": "Workspace level warehouse count with warehouse size distribution",
+    "sql": "SELECT workspace_id, warehouse_size, COUNT(*) AS total_warehouses FROM warehouses GROUP BY workspace_id, warehouse_size ORDER BY total_warehouses DESC",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q30": {
+    "question": "Which warehouses generate highest number of operational events",
+    "sql": "SELECT warehouse_id, COUNT(*) AS total_events FROM warehouse_events GROUP BY warehouse_id ORDER BY total_events DESC",
+    "charts": ["bar","line","scatter"]
+  },
+
+  "Q31": {
+    "question": "How warehouse events trend over time",
+    "sql": "SELECT DATE(event_time) AS event_date, COUNT(*) AS events FROM warehouse_events GROUP BY event_date ORDER BY event_date",
+    "charts": ["line","bar"]
+  },
+
+  "Q32": {
+    "question": "Which workspaces have most active warehouses and events combined",
+    "sql": "SELECT w.workspace_id, COUNT(DISTINCT w.warehouse_id) AS warehouses, COUNT(e.event_type) AS events FROM warehouses w LEFT JOIN warehouse_events e ON w.workspace_id=e.workspace_id GROUP BY w.workspace_id ORDER BY events DESC",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q33": {
+    "question": "Which pipeline types are most commonly configured",
+    "sql": "SELECT pipeline_type, COUNT(*) AS total_pipelines FROM pipelines GROUP BY pipeline_type ORDER BY total_pipelines DESC",
+    "charts": ["bar","pie"]
+  },
+
+  "Q34": {
+    "question": "Pipeline creation activity trend over time",
+    "sql": "SELECT DATE(change_time) AS change_date, COUNT(*) AS changes FROM pipelines GROUP BY change_date ORDER BY change_date",
+    "charts": ["line","bar"]
+  },
+
+  "Q35": {
+    "question": "Which users created the most pipelines",
+    "sql": "SELECT created_by, COUNT(*) AS pipelines_created FROM pipelines GROUP BY created_by ORDER BY pipelines_created DESC",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q36": {
+    "question": "Pipeline execution result distribution",
+    "sql": "SELECT result_state, COUNT(*) AS total_runs FROM pipeline_update_timeline GROUP BY result_state",
+    "charts": ["pie","bar"]
+  },
+
+  "Q37": {
+    "question": "Pipeline update frequency over time",
+    "sql": "SELECT DATE(period_start_time) AS run_date, COUNT(*) AS updates FROM pipeline_update_timeline GROUP BY run_date ORDER BY run_date",
+    "charts": ["line","bar"]
+  },
+
+  "Q38": {
+    "question": "Which pipelines receive highest number of updates",
+    "sql": "SELECT pipeline_id, COUNT(*) AS updates FROM pipeline_update_timeline GROUP BY pipeline_id ORDER BY updates DESC",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q39": {
+    "question": "Trigger type distribution for pipeline updates",
+    "sql": "SELECT trigger_type, COUNT(*) AS total_updates FROM pipeline_update_timeline GROUP BY trigger_type",
+    "charts": ["pie","bar"]
+  },
+
+  "Q40": {
+    "question": "Workspace level pipeline update activity",
+    "sql": "SELECT workspace_id, COUNT(*) AS updates FROM pipeline_update_timeline GROUP BY workspace_id ORDER BY updates DESC",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q41": {
+    "question": "Which source tables impact the highest number of target tables",
+    "sql": "SELECT source_table_full_name, COUNT(DISTINCT target_table_full_name) AS impacted_targets FROM table_lineage GROUP BY source_table_full_name ORDER BY impacted_targets DESC",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q42": {
+    "question": "Which target tables receive lineage from maximum sources",
+    "sql": "SELECT target_table_full_name, COUNT(DISTINCT source_table_full_name) AS source_count FROM table_lineage GROUP BY target_table_full_name ORDER BY source_count DESC",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q43": {
+    "question": "Lineage events trend over time",
+    "sql": "SELECT event_date, COUNT(*) AS lineage_events FROM table_lineage GROUP BY event_date ORDER BY event_date",
+    "charts": ["line","bar"]
+  },
+
+  "Q44": {
+    "question": "Workspace lineage activity comparison",
+    "sql": "SELECT workspace_id, COUNT(*) AS lineage_events FROM table_lineage GROUP BY workspace_id ORDER BY lineage_events DESC",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q45": {
+    "question": "Which users generate the highest lineage changes",
+    "sql": "SELECT created_by, COUNT(*) AS lineage_changes FROM table_lineage GROUP BY created_by ORDER BY lineage_changes DESC",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q46": {
+    "question": "Workspace activity score combining usage pipelines and lineage",
+    "sql": "SELECT u.workspace_id, COUNT(DISTINCT u.record_id) AS usage_records, COUNT(DISTINCT p.pipeline_id) AS pipelines, COUNT(DISTINCT l.event_id) AS lineage_events FROM usage_logs u LEFT JOIN pipelines p ON u.workspace_id=p.workspace_id LEFT JOIN table_lineage l ON u.workspace_id=l.workspace_id GROUP BY u.workspace_id ORDER BY usage_records DESC",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q47": {
+    "question": "Which warehouses correlate most with usage activity",
+    "sql": "SELECT u.workspace_id, COUNT(u.record_id) AS usage_records, COUNT(e.event_type) AS warehouse_events FROM usage_logs u LEFT JOIN warehouse_events e ON u.workspace_id=e.workspace_id GROUP BY u.workspace_id ORDER BY usage_records DESC",
+    "charts": ["scatter","bar"]
+  },
+
+  "Q48": {
+    "question": "Pipeline updates compared with warehouse events over time",
+    "sql": "SELECT DATE(p.period_start_time) AS event_date, COUNT(DISTINCT p.update_id) AS pipeline_updates, COUNT(DISTINCT w.event_time) AS warehouse_events FROM pipeline_update_timeline p LEFT JOIN warehouse_events w ON p.workspace_id=w.workspace_id GROUP BY event_date ORDER BY event_date",
+    "charts": ["line","bar"]
+  },
+
+  "Q49": {
+    "question": "Which workspaces show highest combined analytics activity score",
+    "sql": "SELECT workspace_id, COUNT(*) AS activity_score FROM usage_logs GROUP BY workspace_id ORDER BY activity_score DESC",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q50": {
+    "question": "Workspace overview including pipelines warehouses and lineage",
+    "sql": "SELECT w.workspace_id, COUNT(DISTINCT p.pipeline_id) AS pipelines, COUNT(DISTINCT wh.warehouse_id) AS warehouses, COUNT(DISTINCT l.event_id) AS lineage_events FROM workspaces_latest w LEFT JOIN pipelines p ON w.workspace_id=p.workspace_id LEFT JOIN warehouses wh ON w.workspace_id=wh.workspace_id LEFT JOIN table_lineage l ON w.workspace_id=l.workspace_id GROUP BY w.workspace_id ORDER BY pipelines DESC",
+    "charts": ["bar","scatter"]
+  },
+  "Q51": {
+    "question": "Who are using the databricks assistant most often across all workspaces",
+    "sql": "SELECT workspace_id, initiated_by, COUNT(*) AS total_events FROM assistant_events GROUP BY workspace_id, initiated_by ORDER BY total_events DESC LIMIT 25",
+    "charts": ["bar","line","pie","scatter"]
+  },
+
+  "Q52": {
+    "question": "What kind of assistant events are majorly performed by users",
+    "sql": "SELECT user_agent, COUNT(*) AS total_events FROM assistant_events GROUP BY user_agent ORDER BY total_events DESC",
+    "charts": ["bar","pie","scatter"]
+  },
+
+  "Q53": {
+    "question": "Show audit log event distribution by service name and action type",
+    "sql": "SELECT service_name, action_name, COUNT(*) AS total_events FROM audit_logs GROUP BY service_name, action_name ORDER BY total_events DESC LIMIT 50",
+    "charts": ["bar","scatter","line"]
+  },
+
+  "Q54": {
+    "question": "Inbound network traffic distribution by source and policy outcome",
+    "sql": "SELECT source, policy_outcome, COUNT(*) AS total_events FROM inbound_network GROUP BY source, policy_outcome ORDER BY total_events DESC",
+    "charts": ["bar","pie","scatter"]
+  },
+
+  "Q55": {
+    "question": "Outbound network access destinations with highest activity",
+    "sql": "SELECT destination_type, destination, COUNT(*) AS total_events FROM outbound_network GROUP BY destination_type, destination ORDER BY total_events DESC LIMIT 30",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q56": {
+    "question": "Highly utilised tables based on lineage events",
+    "sql": "SELECT target_table_full_name, COUNT(*) AS usage_count FROM table_lineage GROUP BY target_table_full_name ORDER BY usage_count DESC LIMIT 25",
+    "charts": ["bar","pie","scatter"]
+  },
+
+  "Q57": {
+    "question": "Source tables impacting maximum downstream target tables",
+    "sql": "SELECT source_table_full_name, COUNT(DISTINCT target_table_full_name) AS impacted_targets FROM table_lineage GROUP BY source_table_full_name ORDER BY impacted_targets DESC LIMIT 25",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q58": {
+    "question": "Lineage activity by workspace over time",
+    "sql": "SELECT workspace_id, event_date, COUNT(*) AS lineage_events FROM table_lineage GROUP BY workspace_id, event_date ORDER BY event_date",
+    "charts": ["line","bar","scatter"]
+  },
+
+  "Q59": {
+    "question": "Workspace status overview including running and deleted workspaces",
+    "sql": "SELECT status, COUNT(*) AS total_workspaces FROM workspaces_latest GROUP BY status ORDER BY total_workspaces DESC",
+    "charts": ["pie","bar","scatter"]
+  },
+
+  "Q60": {
+    "question": "Most expensive workspaces based on total usage quantity",
+    "sql": "SELECT w.workspace_name, u.workspace_id, SUM(u.usage_quantity) AS total_usage FROM usage_logs u JOIN workspaces_latest w ON u.workspace_id=w.workspace_id GROUP BY w.workspace_name, u.workspace_id ORDER BY total_usage DESC LIMIT 25",
+    "charts": ["bar","line","scatter"]
+  },
+
+  "Q61": {
+    "question": "Least used workspaces based on usage logs",
+    "sql": "SELECT workspace_id, SUM(usage_quantity) AS total_usage FROM usage_logs GROUP BY workspace_id ORDER BY total_usage ASC LIMIT 25",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q62": {
+    "question": "Clusters currently active and not deleted",
+    "sql": "SELECT workspace_id, cluster_id, cluster_name, owned_by FROM clusters WHERE delete_time IS NULL",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q63": {
+    "question": "Cluster owners and number of clusters owned",
+    "sql": "SELECT owned_by, COUNT(*) AS total_clusters FROM clusters GROUP BY owned_by ORDER BY total_clusters DESC",
+    "charts": ["bar","pie","scatter"]
+  },
+
+  "Q64": {
+    "question": "Clusters with highest memory utilisation based on node timeline",
+    "sql": "SELECT cluster_id, AVG(mem_used_percent) AS avg_memory_used FROM node_timeline GROUP BY cluster_id ORDER BY avg_memory_used DESC LIMIT 25",
+    "charts": ["bar","line","scatter"]
+  },
+
+  "Q65": {
+    "question": "Clusters sending highest network bytes",
+    "sql": "SELECT cluster_id, SUM(network_sent_bytes) AS total_network_sent FROM node_timeline GROUP BY cluster_id ORDER BY total_network_sent DESC LIMIT 25",
+    "charts": ["bar","scatter","line"]
+  },
+
+  "Q66": {
+    "question": "Node types available and their core count and memory",
+    "sql": "SELECT node_type, core_count, memory_mb, gpu_count FROM node_types ORDER BY memory_mb DESC",
+    "charts": ["bar","scatter"]
+  },
+
+  "Q67": {
+    "question": "Warehouse event activity distribution by event type",
+    "sql": "SELECT event_type, COUNT(*) AS total_events FROM warehouse_events GROUP BY event_type ORDER BY total_events DESC",
+    "charts": ["bar","pie","scatter"]
+  },
+
+  "Q68": {
+    "question": "Workspaces with highest warehouse activity",
+    "sql": "SELECT workspace_id, COUNT(*) AS total_events FROM warehouse_events GROUP BY workspace_id ORDER BY total_events DESC",
+    "charts": ["bar","scatter","line"]
+  },
+
+  "Q69": {
+    "question": "Pipeline execution result state distribution",
+    "sql": "SELECT result_state, COUNT(*) AS total_runs FROM pipeline_update_timeline GROUP BY result_state ORDER BY total_runs DESC",
+    "charts": ["pie","bar","scatter"]
+  },
+
+  "Q70": {
+    "question": "Pipelines consuming highest predictive optimization usage quantity",
+    "sql": "SELECT table_name, SUM(usage_quantity) AS total_usage FROM predictive_optimization_operations_history GROUP BY table_name ORDER BY total_usage DESC LIMIT 30",
+    "charts": ["bar","line","scatter"]
+  }
+}

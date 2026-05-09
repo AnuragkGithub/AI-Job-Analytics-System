@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pandas
+duckdb
+openai
+streamlit
+plotly
+python-dotenv
